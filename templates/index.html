@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Debate Bot - Engage in Intelligent Debates</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Container for entire app -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">⚡ AI Debate Bot</h1>
+                <p class="tagline">Engage in intelligent debates with AI</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Setup Screen (Initial Topic & Stance Selection) -->
+            <section id="setupScreen" class="screen active">
+                <div class="setup-container">
+                    <div class="setup-card">
+                        <h2>Start a New Debate</h2>
+                        <p class="description">Choose a topic and your stance to begin</p>
+
+                        <!-- Topic Input -->
+                        <div class="form-group">
+                            <label for="topicInput">Debate Topic</label>
+                            <input 
+                                type="text" 
+                                id="topicInput" 
+                                placeholder="e.g., AI is beneficial to society"
+                                maxlength="200"
+                            >
+                            <div class="char-count">
+                                <span id="charCount">0</span>/200
+                            </div>
+                        </div>
+
+                        <!-- Topic Suggestions -->
+                        <div class="suggestions-section">
+                            <p class="suggestion-label">💡 Or choose a topic:</p>
+                            <div id="suggestionsContainer" class="suggestions-grid">
+                                <!-- Suggestions will be loaded via JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Stance Selection -->
+                        <div class="form-group stance-selection">
+                            <label>Your Stance</label>
+                            <div class="stance-buttons">
+                                <button class="stance-btn" data-stance="for">
+                                    <span class="stance-icon">👍</span>
+                                    <span>For</span>
+                                </button>
+                                <button class="stance-btn" data-stance="against">
+                                    <span class="stance-icon">👎</span>
+                                    <span>Against</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Start Button -->
+                        <button id="startDebateBtn" class="btn btn-primary btn-large" disabled>
+                            Start Debate
+                        </button>
+
+                        <!-- Error Message -->
+                        <div id="setupError" class="error-message"></div>
+                    </div>
+
+                    <!-- Info Section -->
+                    <div class="info-section">
+                        <div class="info-card">
+                            <h3>🎯 How It Works</h3>
+                            <ol>
+                                <li>Enter a debate topic or select from suggestions</li>
+                                <li>Choose your stance: "For" or "Against"</li>
+                                <li>Make your arguments in the chat</li>
+                                <li>AI will respond with counterarguments</li>
+                                <li>Debate runs for up to 5 rounds</li>
+                            </ol>
+                        </div>
+                        <div class="info-card">
+                            <h3>📊 Scoring System</h3>
+                            <ul>
+                                <li><strong>Argument Strength:</strong> 0-100 score for each argument</li>
+                                <li><strong>Factors:</strong> Length, clarity, vocabulary</li>
+                                <li><strong>Winner:</strong> Determined by total score</li>
+                                <li><strong>Max Rounds:</strong> 5 complete exchanges</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Debate Screen (Chat Interface) -->
+            <section id="debateScreen" class="screen">
+                <!-- Debate Header -->
+                <div class="debate-header">
+                    <div class="debate-info">
+                        <h2 id="debateTopic" class="debate-topic">-</h2>
+                        <div class="stance-info">
+                            <span>Your stance: <span id="userStance" class="stance-badge"></span></span>
+                            <span>AI stance: <span id="aiStance" class="stance-badge"></span></span>
+                        </div>
+                    </div>
+                    <div class="score-display">
+                        <div class="score-item user-score">
+                            <span class="score-label">Your Score</span>
+                            <span id="userTotalScore" class="score-value">0</span>
+                        </div>
+                        <div class="vs-separator">VS</div>
+                        <div class="score-item ai-score">
+                            <span class="score-label">AI Score</span>
+                            <span id="aiTotalScore" class="score-value">0</span>
+                        </div>
+                        <div class="round-counter">
+                            <span id="roundDisplay">Round <span id="currentRound">1</span>/5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Area -->
+                <div class="chat-container">
+                    <div id="chatMessages" class="chat-messages">
+                        <!-- Messages will be added here via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Argument Strength Indicator -->
+                <div id="strenghIndicator" class="strength-indicator">
+                    <span class="strength-label">Argument Strength:</span>
+                    <div class="strength-bar">
+                        <div id="strengthFill" class="strength-fill"></div>
+                    </div>
+                    <span id="strengthScore" class="strength-score">0/100</span>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-group">
+                        <textarea 
+                            id="argumentInput" 
+                            class="argument-input"
+                            placeholder="Enter your argument here... (min 3, max 1000 characters)"
+                            maxlength="1000"
+                            rows="3"
+                        ></textarea>
+                        <div class="char-count-debate">
+                            <span id="debateCharCount">0</span>/1000
+                        </div>
+                    </div>
+                    <div class="input-actions">
+                        <button id="sendArgumentBtn" class="btn btn-primary btn-send" disabled>
+                            <span class="send-icon">➤</span> Send Argument
+                        </button>
+                        <button id="endDebateBtn" class="btn btn-secondary">
+                            End Debate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="debateError" class="error-message"></div>
+            </section>
+
+            <!-- Summary Screen (Debate Results) -->
+            <section id="summaryScreen" class="screen">
+                <div class="summary-container">
+                    <div class="summary-card">
+                        <h2>Debate Summary</h2>
+
+                        <!-- Winner Announcement -->
+                        <div class="winner-section">
+                            <div id="winnerAnnouncement" class="winner-announcement">
+                                <!-- Content will be added via JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Statistics -->
+                        <div class="statistics-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">Topic</span>
+                                <span id="summaryTopic" class="stat-value">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Rounds</span>
+                                <span id="summaryRounds" class="stat-value">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Your Total Score</span>
+                                <span id="summaryUserScore" class="stat-value user-color">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">AI Total Score</span>
+                                <span id="summaryAiScore" class="stat-value ai-color">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Your Avg Score</span>
+                                <span id="summaryUserAvg" class="stat-value">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">AI Avg Score</span>
+                                <span id="summaryAiAvg" class="stat-value">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Round-by-Round Breakdown -->
+                        <div class="breakdown-section">
+                            <h3>Round-by-Round Breakdown</h3>
+                            <div id="roundBreakdown" class="round-breakdown">
+                                <!-- Rounds will be added via JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="summary-actions">
+                            <button id="newDebateBtn" class="btn btn-primary btn-large">
+                                Start New Debate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 AI Debate Bot. Powered by Flask & Machine Learning.</p>
+            <p class="footer-note">Have fun debating responsibly! 🤖</p>
+        </footer>
+    </div>
+
+    <!-- Message Template (hidden, used for cloning) -->
+    <template id="messageTemplate">
+        <div class="message">
+            <div class="message-avatar"></div>
+            <div class="message-content">
+                <div class="message-header">
+                    <span class="message-sender"></span>
+                    <span class="message-time"></span>
+                </div>
+                <div class="message-text"></div>
+                <div class="message-meta"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Round Breakdown Template -->
+    <template id="roundTemplate">
+        <div class="round-item">
+            <div class="round-number"></div>
+            <div class="round-scores">
+                <div class="score-pair">
+                    <span class="score-user"></span>
+                    <span class="score-separator">vs</span>
+                    <span class="score-ai"></span>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="loading-indicator hidden">
+        <div class="spinner"></div>
+        <p>Processing argument...</p>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

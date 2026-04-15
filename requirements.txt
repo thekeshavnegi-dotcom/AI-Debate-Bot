@@ -1,0 +1,20 @@
+Flask==2.3.3
+Werkzeug==2.3.7
+Jinja2==3.1.2
+click==8.1.7
+python-dotenv==1.0.0
+
+# Optional dependencies for NLP enhancements
+# Uncomment if you want to use these libraries
+
+# nltk==3.8.1
+# spacy==3.6.1
+# textblob==0.17.1
+# gensim==4.3.1
+
+# For production deployment
+# gunicorn==21.2.0
+
+# For database support (optional)
+# SQLAlchemy==2.0.20
+# flask-sqlalchemy==3.0.5
